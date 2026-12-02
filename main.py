@@ -26,13 +26,22 @@ ENTRY = (
 DEFAULT_OUTPUT = "/output/entry.txt"
 
 
-def main(argv):
-    output_path = argv[1] if len(argv) > 1 else DEFAULT_OUTPUT
+def write_entry(output_path):
     output_dir = os.path.dirname(output_path)
     if output_dir:
         os.makedirs(output_dir, exist_ok=True)
     with open(output_path, "w", encoding="utf-8", newline="") as handle:
         handle.write(ENTRY)
+    # Read the card back and compare byte for byte: a museum label that
+    # cannot survive its own round trip to disk is not ready to hang.
+    with open(output_path, "r", encoding="utf-8", newline="") as handle:
+        if handle.read() != ENTRY:
+            raise SystemExit("entry verification failed: file content differs")
+
+
+def main(argv):
+    output_path = argv[1] if len(argv) > 1 else DEFAULT_OUTPUT
+    write_entry(output_path)
     return 0
 
 
